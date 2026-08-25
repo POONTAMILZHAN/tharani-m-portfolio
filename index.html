@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tharani M | PCB Design Engineer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:       #060b18;
+      --bg2:      #0d1526;
+      --bg3:      #111d30;
+      --card:     #0f1c30;
+      --border:   #1e3050;
+      --cyan:     #00d4ff;
+      --cyan2:    #00a8cc;
+      --purple:   #7c3aed;
+      --purple2:  #a78bfa;
+      --green:    #10b981;
+      --gold:     #f59e0b;
+      --text:     #e2eaf5;
+      --text2:    #8fa3bf;
+      --text3:    #4d6a8a;
+      --radius:   12px;
+      --shadow:   0 4px 32px rgba(0,212,255,.08);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--cyan); border-radius: 3px; }
+
+    /* ── Canvas Background ── */
+    #circuit-bg {
+      position: fixed; inset: 0; z-index: 0;
+      pointer-events: none; opacity: .35;
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%;
+      height: 64px;
+      background: rgba(6,11,24,.85);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(0,212,255,.12);
+      transition: box-shadow .3s;
+    }
+    nav.scrolled { box-shadow: 0 0 40px rgba(0,212,255,.15); }
+
+    .nav-logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem; font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: .05em;
+    }
+    .nav-logo span { color: var(--text2); }
+
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--text2); font-size: .85rem; font-weight: 500;
+      text-decoration: none; letter-spacing: .06em; text-transform: uppercase;
+      transition: color .25s;
+      position: relative; padding-bottom: 2px;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1.5px;
+      background: var(--cyan); transition: width .3s;
+    }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .hamburger span { width: 24px; height: 2px; background: var(--cyan); border-radius: 2px; transition: .3s; }
+
+    /* ── Section Base ── */
+    section { position: relative; z-index: 1; padding: 100px 5%; }
+    .section-tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .75rem; color: var(--cyan); letter-spacing: .15em;
+      text-transform: uppercase; margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 800; line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .section-title span { color: var(--cyan); }
+    .section-line {
+      width: 60px; height: 3px;
+      background: linear-gradient(90deg, var(--cyan), transparent);
+      margin-bottom: 56px;
+      border-radius: 2px;
+    }
+
+    /* ── Reveal Animations ── */
+    .reveal {
+      opacity: 0; transform: translateY(30px);
+      transition: opacity .65s ease, transform .65s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ═══════════════════════════════════════ HERO ═══ */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: center; padding-top: 120px;
+      padding-bottom: 80px;
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(0,212,255,.08); border: 1px solid rgba(0,212,255,.22);
+      border-radius: 50px; padding: 6px 16px;
+      font-family: 'JetBrains Mono', monospace; font-size: .75rem;
+      color: var(--cyan); margin-bottom: 28px;
+      width: fit-content;
+    }
+    .hero-badge .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; } 50% { opacity: .4; }
+    }
+
+    .hero-name {
+      font-size: clamp(3rem, 8vw, 5.5rem);
+      font-weight: 800; line-height: 1.05;
+      letter-spacing: -.02em;
+    }
+    .hero-name .first { color: var(--text); }
+    .hero-name .last {
+      background: linear-gradient(135deg, var(--cyan), var(--purple2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-role {
+      font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+      color: var(--text2); font-weight: 400;
+      margin: 16px 0 28px;
+    }
+    .hero-role strong { color: var(--cyan); font-weight: 600; }
+
+    .hero-desc {
+      max-width: 620px; color: var(--text2); font-size: 1rem;
+      line-height: 1.75; margin-bottom: 40px;
+    }
+
+    .hero-cta { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 64px; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 28px; border-radius: 8px; font-weight: 600; font-size: .9rem;
+      background: linear-gradient(135deg, var(--cyan), var(--cyan2));
+      color: #060b18; text-decoration: none;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 0 20px rgba(0,212,255,.3);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 35px rgba(0,212,255,.5); }
+
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 28px; border-radius: 8px; font-weight: 600; font-size: .9rem;
+      background: transparent; color: var(--cyan);
+      border: 1.5px solid rgba(0,212,255,.4); text-decoration: none;
+      transition: background .2s, border-color .2s, transform .2s;
+    }
+    .btn-secondary:hover {
+      background: rgba(0,212,255,.08); border-color: var(--cyan);
+      transform: translateY(-2px);
+    }
+
+    .hero-stats {
+      display: flex; gap: 40px; flex-wrap: wrap;
+    }
+    .stat-item {}
+    .stat-number {
+      font-size: 2rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--cyan), var(--purple2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .stat-label { font-size: .8rem; color: var(--text3); text-transform: uppercase; letter-spacing: .1em; }
+
+    .hero-divider { width: 1px; background: var(--border); align-self: stretch; }
+
+    /* ═══════════════════════════════════════ ABOUT ═══ */
+    #about { background: rgba(13,21,38,.5); }
+
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 64px; align-items: center;
+    }
+
+    .about-avatar-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 24px;
+    }
+
+    .avatar-ring {
+      width: 200px; height: 200px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      padding: 3px;
+      box-shadow: 0 0 60px rgba(0,212,255,.25);
+      animation: spin-ring 8s linear infinite;
+    }
+    @keyframes spin-ring {
+      0% { filter: hue-rotate(0deg); }
+      100% { filter: hue-rotate(360deg); }
+    }
+    .avatar-inner {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: var(--bg2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 5rem; font-weight: 800;
+      background: linear-gradient(135deg, #0d1526, #111d30);
+    }
+    .avatar-initial {
+      font-size: 3.5rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--cyan), var(--purple2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .about-info-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+    .info-chip {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 14px;
+      font-size: .8rem; color: var(--text2);
+    }
+    .info-chip .icon { font-size: 1rem; }
+
+    .about-text p { color: var(--text2); line-height: 1.8; margin-bottom: 16px; }
+    .about-text p:last-child { margin-bottom: 0; }
+    .about-text strong { color: var(--cyan); font-weight: 600; }
+
+    /* ═══════════════════════════════════════ SKILLS ═══ */
+    #skills {}
+
+    .skills-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+
+    .skill-group-title {
+      font-size: .8rem; font-weight: 700; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--cyan);
+      margin-bottom: 16px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .skill-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 16px; border-radius: 6px; font-size: .82rem; font-weight: 500;
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text2); cursor: default;
+      transition: all .25s; position: relative; overflow: hidden;
+    }
+    .skill-tag::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,212,255,.06), rgba(124,58,237,.06));
+      opacity: 0; transition: opacity .25s;
+    }
+    .skill-tag:hover {
+      border-color: var(--cyan); color: var(--cyan);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(0,212,255,.15);
+    }
+    .skill-tag:hover::before { opacity: 1; }
+
+    .skill-tag.eda { border-color: rgba(0,212,255,.2); }
+    .skill-tag.process { border-color: rgba(124,58,237,.2); }
+    .skill-tag.analysis { border-color: rgba(245,158,11,.2); }
+
+    .tech-bars { display: flex; flex-direction: column; gap: 18px; }
+
+    .tech-bar-item {}
+    .tech-bar-header {
+      display: flex; justify-content: space-between;
+      margin-bottom: 6px; font-size: .82rem;
+    }
+    .tech-bar-name { color: var(--text); font-weight: 500; }
+    .tech-bar-pct { color: var(--cyan); font-family: 'JetBrains Mono', monospace; font-size: .75rem; }
+
+    .tech-bar-track {
+      height: 5px; background: var(--border); border-radius: 3px; overflow: hidden;
+    }
+    .tech-bar-fill {
+      height: 100%; border-radius: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple2));
+      width: 0; transition: width 1.2s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ═══════════════════════════════════════ EXPERIENCE ═══ */
+    #experience { background: rgba(13,21,38,.5); }
+
+    .timeline { position: relative; padding-left: 32px; }
+    .timeline::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px;
+      background: linear-gradient(180deg, var(--cyan), transparent);
+    }
+
+    .timeline-item {
+      position: relative; margin-bottom: 48px;
+    }
+    .timeline-item:last-child { margin-bottom: 0; }
+
+    .timeline-dot {
+      position: absolute; left: -38px; top: 4px;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 16px rgba(0,212,255,.6);
+      border: 2px solid var(--bg);
+    }
+
+    .timeline-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px;
+      transition: border-color .25s, box-shadow .25s;
+    }
+    .timeline-card:hover {
+      border-color: rgba(0,212,255,.3);
+      box-shadow: 0 0 30px rgba(0,212,255,.08);
+    }
+
+    .tc-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; flex-wrap: wrap; gap: 8px; }
+
+    .tc-role { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+    .tc-date {
+      font-family: 'JetBrains Mono', monospace; font-size: .75rem;
+      color: var(--cyan); background: rgba(0,212,255,.1);
+      padding: 4px 10px; border-radius: 4px; white-space: nowrap;
+    }
+    .tc-company { font-size: .9rem; color: var(--cyan); margin-bottom: 18px; }
+
+    .tc-bullets { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .tc-bullets li {
+      display: flex; gap: 12px;
+      color: var(--text2); font-size: .9rem; line-height: 1.6;
+    }
+    .tc-bullets li::before {
+      content: '▸'; color: var(--cyan); flex-shrink: 0; margin-top: 1px;
+    }
+
+    /* ═══════════════════════════════════════ TECHNICAL ═══ */
+    #technical {}
+
+    .tech-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .tech-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px;
+      transition: all .25s;
+    }
+    .tech-card:hover {
+      border-color: rgba(0,212,255,.3);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0,212,255,.1);
+    }
+
+    .tech-card-icon {
+      width: 42px; height: 42px; border-radius: 10px; margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+    }
+    .tech-card-icon.c1 { background: rgba(0,212,255,.1); }
+    .tech-card-icon.c2 { background: rgba(124,58,237,.1); }
+    .tech-card-icon.c3 { background: rgba(16,185,129,.1); }
+    .tech-card-icon.c4 { background: rgba(245,158,11,.1); }
+
+    .tech-card h4 { font-size: .95rem; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .tech-card p { font-size: .85rem; color: var(--text2); line-height: 1.7; }
+
+    /* ═══════════════════════════════════════ PROJECTS ═══ */
+    #projects { background: rgba(13,21,38,.5); }
+
+    .projects-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .project-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px;
+      display: flex; flex-direction: column; gap: 14px;
+      transition: all .28s; cursor: default;
+    }
+    .project-card:hover {
+      border-color: rgba(0,212,255,.35);
+      transform: translateY(-5px);
+      box-shadow: 0 16px 50px rgba(0,212,255,.12);
+    }
+
+    .project-top { display: flex; align-items: flex-start; justify-content: space-between; }
+
+    .project-icon {
+      width: 46px; height: 46px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+    }
+    .project-icon.p1 { background: rgba(0,212,255,.1); }
+    .project-icon.p2 { background: rgba(124,58,237,.1); }
+    .project-icon.p3 { background: rgba(16,185,129,.1); }
+    .project-icon.p4 { background: rgba(245,158,11,.1); }
+    .project-icon.p5 { background: rgba(239,68,68,.1); }
+    .project-icon.p6 { background: rgba(99,102,241,.1); }
+
+    .project-status {
+      font-size: .68rem; font-weight: 600; padding: 3px 8px;
+      border-radius: 4px; letter-spacing: .08em; text-transform: uppercase;
+    }
+    .status-done { background: rgba(16,185,129,.1); color: var(--green); }
+    .status-ongoing { background: rgba(0,212,255,.1); color: var(--cyan); }
+    .status-learning { background: rgba(245,158,11,.1); color: var(--gold); }
+
+    .project-card h4 { font-size: 1rem; font-weight: 700; color: var(--text); }
+    .project-card p { font-size: .85rem; color: var(--text2); line-height: 1.7; flex: 1; }
+
+    .project-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ptag {
+      font-size: .72rem; padding: 2px 8px; border-radius: 4px;
+      background: rgba(0,212,255,.06); color: var(--text3);
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ═══════════════════════════════════════ EDUCATION ═══ */
+    #education {}
+
+    .edu-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .edu-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 28px;
+      position: relative; overflow: hidden;
+      transition: all .25s;
+    }
+    .edu-card:hover {
+      border-color: rgba(124,58,237,.4);
+      box-shadow: 0 0 40px rgba(124,58,237,.1);
+      transform: translateY(-3px);
+    }
+    .edu-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+    }
+
+    .edu-year {
+      font-family: 'JetBrains Mono', monospace; font-size: .72rem;
+      color: var(--text3); margin-bottom: 10px; letter-spacing: .1em;
+    }
+    .edu-degree { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .edu-school { font-size: .85rem; color: var(--cyan); margin-bottom: 14px; line-height: 1.5; }
+    .edu-score {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0,212,255,.08); border: 1px solid rgba(0,212,255,.2);
+      border-radius: 6px; padding: 6px 12px;
+      font-family: 'JetBrains Mono', monospace; font-size: .82rem;
+      color: var(--cyan); font-weight: 700;
+    }
+
+    /* ═══════════════════════════════════════ LANGUAGES ═══ */
+    #languages { background: rgba(13,21,38,.5); }
+
+    .lang-section { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+
+    .lang-grid { display: flex; flex-direction: column; gap: 14px; }
+
+    .lang-item {
+      display: flex; align-items: center; gap: 14px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 18px;
+      transition: all .25s;
+    }
+    .lang-item:hover { border-color: rgba(0,212,255,.25); transform: translateX(4px); }
+
+    .lang-flag { font-size: 1.5rem; }
+    .lang-info { flex: 1; }
+    .lang-name { font-size: .9rem; font-weight: 600; color: var(--text); }
+    .lang-level { font-size: .75rem; color: var(--text3); }
+
+    .lang-dots { display: flex; gap: 4px; }
+    .lang-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--border); transition: background .3s;
+    }
+    .lang-dot.filled { background: var(--cyan); box-shadow: 0 0 6px rgba(0,212,255,.5); }
+
+    .learning-cards { display: flex; flex-direction: column; gap: 14px; }
+
+    .learning-card {
+      display: flex; align-items: center; gap: 14px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 14px 18px;
+      transition: all .25s;
+    }
+    .learning-card:hover { border-color: rgba(245,158,11,.25); transform: translateX(4px); }
+
+    .learning-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+      background: rgba(245,158,11,.1);
+    }
+    .learning-name { font-size: .9rem; font-weight: 600; color: var(--text); }
+    .learning-via { font-size: .75rem; color: var(--gold); }
+
+    /* ═══════════════════════════════════════ CONTACT ═══ */
+    #contact {}
+
+    .contact-wrapper {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 64px; align-items: start;
+    }
+
+    .contact-info { display: flex; flex-direction: column; gap: 20px; }
+
+    .contact-card {
+      display: flex; align-items: center; gap: 16px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+      text-decoration: none; transition: all .25s;
+    }
+    .contact-card:hover {
+      border-color: rgba(0,212,255,.35);
+      transform: translateX(4px);
+      box-shadow: 0 0 25px rgba(0,212,255,.08);
+    }
+
+    .contact-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .ci-email { background: rgba(0,212,255,.1); }
+    .ci-phone { background: rgba(124,58,237,.1); }
+    .ci-location { background: rgba(16,185,129,.1); }
+    .ci-linkedin { background: rgba(10,102,194,.15); }
+
+    .contact-detail-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--text3); }
+    .contact-detail-value { font-size: .95rem; color: var(--text); font-weight: 500; }
+
+    .contact-form { display: flex; flex-direction: column; gap: 18px; }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: .8rem; color: var(--text2); font-weight: 500; }
+    .form-group input, .form-group textarea {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 16px; color: var(--text);
+      font-family: 'Inter', sans-serif; font-size: .9rem;
+      outline: none; transition: border-color .25s;
+      resize: none;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--cyan); }
+    .form-group input::placeholder, .form-group textarea::placeholder { color: var(--text3); }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+    .btn-submit {
+      padding: 14px 24px; border-radius: 8px; font-weight: 700; font-size: .9rem;
+      background: linear-gradient(135deg, var(--cyan), var(--cyan2));
+      color: #060b18; border: none; cursor: pointer;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 0 20px rgba(0,212,255,.25);
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 0 35px rgba(0,212,255,.45); }
+
+    /* ═══════════════════════════════════════ FOOTER ═══ */
+    footer {
+      position: relative; z-index: 1;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      text-align: center; padding: 32px 5%;
+    }
+    footer p { color: var(--text3); font-size: .82rem; }
+    footer strong { color: var(--cyan); }
+
+    /* ═══════════════════════════════════════ MOBILE ═══ */
+    @media (max-width: 900px) {
+      .about-grid, .contact-wrapper, .lang-section { grid-template-columns: 1fr; gap: 40px; }
+      .skills-layout { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      section { padding: 80px 5%; }
+      .nav-links { display: none; flex-direction: column; position: absolute; top: 64px; left: 0; right: 0; background: rgba(6,11,24,.97); padding: 20px 5%; gap: 20px; border-bottom: 1px solid var(--border); }
+      .nav-links.open { display: flex; }
+      .hamburger { display: flex; }
+      .form-row { grid-template-columns: 1fr; }
+      .edu-grid { grid-template-columns: 1fr; }
+      .hero-stats { gap: 24px; }
+      .hero-divider { display: none; }
+    }
+
+    /* Typing cursor */
+    .cursor {
+      display: inline-block; width: 2px; height: 1em;
+      background: var(--cyan); margin-left: 2px; vertical-align: middle;
+      animation: blink .8s step-end infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* Glow card */
+    .glow-border {
+      position: relative;
+    }
+    .glow-border::after {
+      content: ''; position: absolute; inset: -1px; border-radius: inherit;
+      background: linear-gradient(135deg, var(--cyan), var(--purple), var(--cyan));
+      background-size: 200% 200%;
+      animation: border-glow 4s ease infinite;
+      z-index: -1; opacity: 0;
+      transition: opacity .3s;
+    }
+    .glow-border:hover::after { opacity: .4; }
+    @keyframes border-glow {
+      0%,100%{background-position:0% 50%} 50%{background-position:100% 50%}
+    }
+
+    .section-intro {
+      max-width: 600px; color: var(--text2); margin-bottom: 48px;
+      font-size: .95rem; line-height: 1.75;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="circuit-bg"></canvas>
+
+<!-- ═══ NAV ═══ -->
+<nav id="navbar">
+  <div class="nav-logo">TM<span>.dev</span></div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div class="hero-badge reveal">
+    <span class="dot"></span>
+    Available for opportunities
+  </div>
+
+  <h1 class="hero-name reveal">
+    <span class="first">THARANI </span><span class="last">M</span>
+  </h1>
+
+  <p class="hero-role reveal">
+    <strong>Design Engineer</strong> — Probe Card PCB &amp; Space Transformer
+  </p>
+
+  <p class="hero-desc reveal">
+    Results-driven engineer with <strong>3+ years</strong> of experience designing high-performance
+    probe cards for semiconductor testing. Proficient in Zuken CR-8000, Cadence Allegro,
+    Altium Designer, and more — delivering precise, DFM-compliant designs at scale.
+  </p>
+
+  <div class="hero-cta reveal">
+    <a href="mailto:tharanim28@gmail.com" class="btn-primary">
+      ✉ Get In Touch
+    </a>
+    <a href="https://www.linkedin.com/in/tharani-m-60411a236" target="_blank" class="btn-secondary">
+      ↗ LinkedIn Profile
+    </a>
+  </div>
+
+  <div class="hero-stats reveal">
+    <div class="stat-item">
+      <div class="stat-number" data-target="40">0</div>
+      <div class="stat-label">Probe Card Layouts</div>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="stat-item">
+      <div class="stat-number" data-target="55">0</div>
+      <div class="stat-label">Component Symbols</div>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="stat-item">
+      <div class="stat-number" data-target="3">0</div>
+      <div class="stat-label">Years Experience</div>
+    </div>
+    <div class="hero-divider"></div>
+    <div class="stat-item">
+      <div class="stat-number" data-target="7">0</div>
+      <div class="stat-label">EDA Tools Mastered</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ABOUT ═══ -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-avatar-wrap reveal">
+      <div class="avatar-ring">
+        <div class="avatar-inner">
+          <span class="avatar-initial">TM</span>
+        </div>
+      </div>
+      <div class="about-info-grid">
+        <div class="info-chip"><span class="icon">📍</span> Coimbatore, TN</div>
+        <div class="info-chip"><span class="icon">📧</span> tharanim28@gmail.com</div>
+        <div class="info-chip"><span class="icon">📱</span> +91 86103 81835</div>
+        <div class="info-chip"><span class="icon">💼</span> Dec 2022 – Present</div>
+      </div>
+    </div>
+
+    <div class="about-text reveal">
+      <p class="section-tag">// about me</p>
+      <h2 class="section-title">Precision in <span>Every Layer</span></h2>
+      <div class="section-line"></div>
+
+      <p>I'm a <strong>PCB Design Engineer</strong> specializing in probe cards for wafer-level semiconductor testing. My work sits at the intersection of electrical engineering, precision manufacturing, and cutting-edge EDA tooling.</p>
+      <p>At <strong>Pramura Software Pvt. Ltd.</strong>, I've designed 40+ complex probe card layouts — from schematic capture to final Gerber output — using industry-leading tools like <strong>Zuken CR-8000</strong>, with strict adherence to <strong>IPC standards</strong> and DFM compliance.</p>
+      <p>I thrive in cross-functional environments, collaborating with layout, validation, and manufacturing teams to deliver designs that work — reliably, every time.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SKILLS ═══ -->
+<section id="skills">
+  <p class="section-tag reveal">// core competencies</p>
+  <h2 class="section-title reveal">Skills &amp; <span>Expertise</span></h2>
+  <div class="section-line reveal"></div>
+
+  <div class="skills-layout">
+    <div class="reveal">
+      <p class="skill-group-title">// EDA Tools</p>
+      <div class="skill-tags">
+        <span class="skill-tag eda">⚡ Zuken CR-8000</span>
+        <span class="skill-tag eda">⚡ Cadence Allegro</span>
+        <span class="skill-tag eda">⚡ Altium Designer</span>
+        <span class="skill-tag eda">⚡ AutoCAD</span>
+        <span class="skill-tag eda">⚡ BricsCAD</span>
+        <span class="skill-tag eda">⚡ CAM350</span>
+        <span class="skill-tag eda">⚡ SmartDesigner PCB</span>
+        <span class="skill-tag eda">⚡ KiCad</span>
+      </div>
+
+      <p class="skill-group-title" style="margin-top:28px;">// Design Domains</p>
+      <div class="skill-tags">
+        <span class="skill-tag process">🔩 Probe Card Design</span>
+        <span class="skill-tag process">🔩 PCB Layout &amp; Routing</span>
+        <span class="skill-tag process">🔩 Multi-layer PCB</span>
+        <span class="skill-tag process">🔩 HDI Routing</span>
+        <span class="skill-tag process">🔩 Controlled Impedance</span>
+        <span class="skill-tag process">🔩 Component Footprint</span>
+        <span class="skill-tag process">🔩 Gerber File Review</span>
+        <span class="skill-tag process">🔩 IPC Standards</span>
+        <span class="skill-tag process">🔩 DFM / DFT Analysis</span>
+        <span class="skill-tag process">🔩 SI &amp; PI Analysis</span>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <p class="skill-group-title">// Proficiency</p>
+      <div class="tech-bars">
+        <div class="tech-bar-item">
+          <div class="tech-bar-header"><span class="tech-bar-name">Zuken CR-8000</span><span class="tech-bar-pct">95%</span></div>
+          <div class="tech-bar-track"><div class="tech-bar-fill" data-width="95"></div></div>
+        </div>
+        <div class="tech-bar-item">
+          <div class="tech-bar-header"><span class="tech-bar-name">Probe Card Design</span><span class="tech-bar-pct">92%</span></div>
+          <div class="tech-bar-track"><div class="tech-bar-fill" data-width="92"></div></div>
+        </div>
+        <div class="tech-bar-item">
+          <div class="tech-bar-header"><span class="tech-bar-name">Cadence Allegro</span><span class="tech-bar-pct">85%</span></div>
+          <div class="tech-bar-track"><div class="tech-bar-fill" data-width="85"></div></div>
+        </div>
+        <div class="tech-bar-item">
+          <div class="tech-bar-header"><span class="tech-bar-name">Altium Designer</span><span class="tech-bar-pct">82%</span></div>
+          <div class="tech-bar-track"><div class="tech-bar-fill" data-width="82"></div></div>
+        </div>
+        <div class="tech-bar-item">
+          <div class="tech-bar-header"><span class="tech-bar-name">AutoCAD / BricsCAD</span><span class="tech-bar-pct">80%</span></div>
+          <div class="tech-bar-track"><div class="tech-bar-fill" data-width="80"></div></div>
+        </div>
+        <div class="tech-bar-item">
+          <div class="tech-bar-header"><span class="tech-bar-name">DFM / SI &amp; PI Analysis</span><span class="tech-bar-pct">78%</span></div>
+          <div class="tech-bar-track"><div class="tech-bar-fill" data-width="78"></div></div>
+        </div>
+        <div class="tech-bar-item">
+          <div class="tech-bar-header"><span class="tech-bar-name">CAM350</span><span class="tech-bar-pct">88%</span></div>
+          <div class="tech-bar-track"><div class="tech-bar-fill" data-width="88"></div></div>
+        </div>
+        <div class="tech-bar-item">
+          <div class="tech-bar-header"><span class="tech-bar-name">SmartDesigner PCB</span><span class="tech-bar-pct">87%</span></div>
+          <div class="tech-bar-track"><div class="tech-bar-fill" data-width="87"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ EXPERIENCE ═══ -->
+<section id="experience">
+  <p class="section-tag reveal">// work history</p>
+  <h2 class="section-title reveal">Professional <span>Experience</span></h2>
+  <div class="section-line reveal"></div>
+
+  <div class="timeline">
+    <div class="timeline-item reveal">
+      <div class="timeline-dot"></div>
+      <div class="timeline-card glow-border">
+        <div class="tc-header">
+          <div class="tc-role">Probe Card Design Engineer</div>
+          <div class="tc-date">Dec 2022 – Present</div>
+        </div>
+        <div class="tc-company">Pramura Software Pvt. Ltd., Coimbatore</div>
+        <ul class="tc-bullets">
+          <li>Designed and developed <strong>40+ complex probe card layouts</strong> for memory, logic, and mixed-signal ICs using Zuken CR-8000 PCB Designer.</li>
+          <li>Executed full PCB design flow from schematic capture to Gerber output, ensuring DFM compliance throughout every stage.</li>
+          <li>Designed multi-layer PCB high-density probe substrates with controlled impedance traces (50Ω / 100Ω) using Zuken CR-8000.</li>
+          <li>Performed Gerber file review and validation using CAM350 for fabrication readiness.</li>
+          <li>Reviewed Stiffener drawings and assembly documentation using AutoCAD and BricsCAD for precise alignment fixtures.</li>
+          <li>Collaborated closely with layout, validation, and manufacturing teams to identify and resolve design issues efficiently.</li>
+          <li>Maintained and updated component footprint libraries and design templates within SmartDesigner PCB.</li>
+          <li>Created <strong>55+ component symbols</strong> by analyzing datasheets per IPC7351 standards using SmartDesigner PCB.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TECHNICAL SKILLS ═══ -->
+<section id="technical">
+  <p class="section-tag reveal">// deep expertise</p>
+  <h2 class="section-title reveal">Technical <span>Capabilities</span></h2>
+  <div class="section-line reveal"></div>
+
+  <div class="tech-grid">
+    <div class="tech-card reveal glow-border">
+      <div class="tech-card-icon c1">🔌</div>
+      <h4>Probe Card Fundamentals</h4>
+      <p>Deep understanding of overdrive, scrub, planarity, stack-up, warpage, contact resistance, and false fail mechanisms for reliable wafer-level semiconductor testing.</p>
+    </div>
+
+    <div class="tech-card reveal glow-border">
+      <div class="tech-card-icon c2">📐</div>
+      <h4>High-Density PCB Layout</h4>
+      <p>Proficient in Zuken-based high-density PCB layout with coarse-to-fine pitch interconnects. Expertise in HDI routing with high precision and controlled impedance.</p>
+    </div>
+
+    <div class="tech-card reveal glow-border">
+      <div class="tech-card-icon c3">⚙️</div>
+      <h4>Signal &amp; Power Integrity</h4>
+      <p>Designing high-speed PCBs with SI &amp; PI analysis. Supporting reliable wafer probing through robust electrical routing and mechanically stable PCB design.</p>
+    </div>
+
+    <div class="tech-card reveal glow-border">
+      <div class="tech-card-icon c4">🧬</div>
+      <h4>Semiconductor Fundamentals</h4>
+      <p>Solid understanding of basic semiconductor device and fabrication fundamentals. Knowledge of VLSI testing from wafer level to board-mounting level.</p>
+    </div>
+
+    <div class="tech-card reveal glow-border">
+      <div class="tech-card-icon c1">📋</div>
+      <h4>Documentation &amp; DFM</h4>
+      <p>Conducts design reviews of technical documentation, BOMs, and assembly instructions for fabrication partners. Full DFM/DFT compliance across all deliverables.</p>
+    </div>
+
+    <div class="tech-card reveal glow-border">
+      <div class="tech-card-icon c2">🔬</div>
+      <h4>Space Transformer (ST) Design</h4>
+      <p>Specialized in designing PCB and Space Transformer boards for wafer-level semiconductor testing, bridging probe needles to PCB fanout with precision.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PROJECTS ═══ -->
+<section id="projects">
+  <p class="section-tag reveal">// portfolio</p>
+  <h2 class="section-title reveal">Projects &amp; <span>Initiatives</span></h2>
+  <div class="section-line reveal"></div>
+
+  <div class="projects-grid">
+    <div class="project-card reveal">
+      <div class="project-top">
+        <div class="project-icon p1">⚡</div>
+        <span class="project-status status-done">Completed</span>
+      </div>
+      <h4>High-Current DC-DC Converter PCB</h4>
+      <p>Designed and developed a high-current DC-DC converter project using commercial PCB layouts, focusing on power delivery optimization and thermal management.</p>
+      <div class="project-tags">
+        <span class="ptag">PCB Design</span>
+        <span class="ptag">Power Electronics</span>
+        <span class="ptag">Layout</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-top">
+        <div class="project-icon p2">📚</div>
+        <span class="project-status status-done">Academic</span>
+      </div>
+      <h4>Library Management System</h4>
+      <p>Developed a simplified digital Library Management System focusing primarily on process automation, as a final-year B.E. capstone project.</p>
+      <div class="project-tags">
+        <span class="ptag">Automation</span>
+        <span class="ptag">Digital Systems</span>
+        <span class="ptag">Final Year</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-top">
+        <div class="project-icon p3">📄</div>
+        <span class="project-status status-done">Documentation</span>
+      </div>
+      <h4>Electronics Component Reference Docs</h4>
+      <p>Documented basics of circuits and core components, including electrical characteristics for component placement on boards — used as an internal reference guide.</p>
+      <div class="project-tags">
+        <span class="ptag">Technical Writing</span>
+        <span class="ptag">Components</span>
+        <span class="ptag">IPC</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-top">
+        <div class="project-icon p4">🎓</div>
+        <span class="project-status status-done">Mentorship</span>
+      </div>
+      <h4>Electronics &amp; Physics Coaching Material</h4>
+      <p>Created comprehensive documentation of core electronics and physics concepts specifically tailored for coaching juniors and engineering students.</p>
+      <div class="project-tags">
+        <span class="ptag">Teaching</span>
+        <span class="ptag">Electronics</span>
+        <span class="ptag">Physics</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-top">
+        <div class="project-icon p5">🔧</div>
+        <span class="project-status status-learning">In Progress</span>
+      </div>
+      <h4>KiCad End-to-End PCB Design</h4>
+      <p>Pursuing a KiCad course on Coursera to build solo, end-to-end PCB design proficiency — expanding toolset beyond professional EDA tools.</p>
+      <div class="project-tags">
+        <span class="ptag">KiCad</span>
+        <span class="ptag">Coursera</span>
+        <span class="ptag">Self-Learning</span>
+      </div>
+    </div>
+
+    <div class="project-card reveal">
+      <div class="project-top">
+        <div class="project-icon p6">🧪</div>
+        <span class="project-status status-learning">In Progress</span>
+      </div>
+      <h4>VLSI Design Fundamentals (NPTEL)</h4>
+      <p>Pursuing a VLSI Design course on NPTEL to deepen semiconductor and chip design fundamentals, complementing hands-on probe card design experience.</p>
+      <div class="project-tags">
+        <span class="ptag">VLSI</span>
+        <span class="ptag">NPTEL</span>
+        <span class="ptag">Semiconductor</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ EDUCATION ═══ -->
+<section id="education">
+  <p class="section-tag reveal">// academic background</p>
+  <h2 class="section-title reveal"><span>Education</span></h2>
+  <div class="section-line reveal"></div>
+
+  <div class="edu-grid">
+    <div class="edu-card reveal">
+      <div class="edu-year">2018 – 2022</div>
+      <div class="edu-degree">B.E. in Electronics &amp; Communication Engineering</div>
+      <div class="edu-school">Park College of Engineering and Technology, Kaniyur, Coimbatore</div>
+      <div class="edu-score">🎓 CGPA: 8.5 / 10</div>
+    </div>
+
+    <div class="edu-card reveal">
+      <div class="edu-year">2017 – 2018</div>
+      <div class="edu-degree">Higher Secondary Certificate (HSC)</div>
+      <div class="edu-school">Sri Krishnaa Matriculation Higher Secondary School, Coimbatore</div>
+      <div class="edu-score">📊 82.6%</div>
+    </div>
+
+    <div class="edu-card reveal">
+      <div class="edu-year">2015 – 2016</div>
+      <div class="edu-degree">Secondary School Leaving Certificate (SSLC)</div>
+      <div class="edu-school">Sri Krishnaa Matriculation Higher Secondary School, Coimbatore</div>
+      <div class="edu-score">⭐ 98.4%</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ LANGUAGES ═══ -->
+<section id="languages">
+  <p class="section-tag reveal">// multilingual</p>
+  <h2 class="section-title reveal">Languages <span>Known</span></h2>
+  <div class="section-line reveal"></div>
+
+  <div class="lang-section">
+    <div>
+      <p class="skill-group-title reveal">// speaks</p>
+      <div class="lang-grid">
+        <div class="lang-item reveal">
+          <span class="lang-flag">🇮🇳</span>
+          <div class="lang-info">
+            <div class="lang-name">Tamil</div>
+            <div class="lang-level">Native</div>
+          </div>
+          <div class="lang-dots">
+            <div class="lang-dot filled"></div><div class="lang-dot filled"></div>
+            <div class="lang-dot filled"></div><div class="lang-dot filled"></div>
+            <div class="lang-dot filled"></div>
+          </div>
+        </div>
+
+        <div class="lang-item reveal">
+          <span class="lang-flag">🇬🇧</span>
+          <div class="lang-info">
+            <div class="lang-name">English</div>
+            <div class="lang-level">Proficient (Advanced – Supernova)</div>
+          </div>
+          <div class="lang-dots">
+            <div class="lang-dot filled"></div><div class="lang-dot filled"></div>
+            <div class="lang-dot filled"></div><div class="lang-dot filled"></div>
+            <div class="lang-dot"></div>
+          </div>
+        </div>
+
+        <div class="lang-item reveal">
+          <span class="lang-flag">🇮🇳</span>
+          <div class="lang-info">
+            <div class="lang-name">Telugu</div>
+            <div class="lang-level">Conversational</div>
+          </div>
+          <div class="lang-dots">
+            <div class="lang-dot filled"></div><div class="lang-dot filled"></div>
+            <div class="lang-dot filled"></div><div class="lang-dot"></div>
+            <div class="lang-dot"></div>
+          </div>
+        </div>
+
+        <div class="lang-item reveal">
+          <span class="lang-flag">🇮🇳</span>
+          <div class="lang-info">
+            <div class="lang-name">Malayalam</div>
+            <div class="lang-level">Conversational</div>
+          </div>
+          <div class="lang-dots">
+            <div class="lang-dot filled"></div><div class="lang-dot filled"></div>
+            <div class="lang-dot filled"></div><div class="lang-dot"></div>
+            <div class="lang-dot"></div>
+          </div>
+        </div>
+
+        <div class="lang-item reveal">
+          <span class="lang-flag">🇮🇳</span>
+          <div class="lang-info">
+            <div class="lang-name">Kannada</div>
+            <div class="lang-level">Conversational</div>
+          </div>
+          <div class="lang-dots">
+            <div class="lang-dot filled"></div><div class="lang-dot filled"></div>
+            <div class="lang-dot filled"></div><div class="lang-dot"></div>
+            <div class="lang-dot"></div>
+          </div>
+        </div>
+
+        <div class="lang-item reveal">
+          <span class="lang-flag">🇮🇳</span>
+          <div class="lang-info">
+            <div class="lang-name">Hindi</div>
+            <div class="lang-level">Conversational</div>
+          </div>
+          <div class="lang-dots">
+            <div class="lang-dot filled"></div><div class="lang-dot filled"></div>
+            <div class="lang-dot filled"></div><div class="lang-dot"></div>
+            <div class="lang-dot"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <p class="skill-group-title reveal">// currently learning</p>
+      <div class="learning-cards">
+        <div class="learning-card reveal">
+          <div class="learning-icon">🇬🇧</div>
+          <div>
+            <div class="learning-name">English (Advanced)</div>
+            <div class="learning-via">Supernova Program</div>
+          </div>
+        </div>
+        <div class="learning-card reveal">
+          <div class="learning-icon">🇩🇪</div>
+          <div>
+            <div class="learning-name">German</div>
+            <div class="learning-via">Duolingo</div>
+          </div>
+        </div>
+        <div class="learning-card reveal">
+          <div class="learning-icon">🇯🇵</div>
+          <div>
+            <div class="learning-name">Japanese</div>
+            <div class="learning-via">Duolingo</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CONTACT ═══ -->
+<section id="contact">
+  <p class="section-tag reveal">// let's connect</p>
+  <h2 class="section-title reveal">Get In <span>Touch</span></h2>
+  <div class="section-line reveal"></div>
+
+  <div class="contact-wrapper">
+    <div class="contact-info reveal">
+      <a href="mailto:tharanim28@gmail.com" class="contact-card">
+        <div class="contact-icon ci-email">✉️</div>
+        <div>
+          <div class="contact-detail-label">Email</div>
+          <div class="contact-detail-value">tharanim28@gmail.com</div>
+        </div>
+      </a>
+
+      <a href="tel:+918610381835" class="contact-card">
+        <div class="contact-icon ci-phone">📱</div>
+        <div>
+          <div class="contact-detail-label">Phone</div>
+          <div class="contact-detail-value">+91 86103 81835</div>
+        </div>
+      </a>
+
+      <div class="contact-card">
+        <div class="contact-icon ci-location">📍</div>
+        <div>
+          <div class="contact-detail-label">Location</div>
+          <div class="contact-detail-value">Coimbatore, Tamil Nadu, India</div>
+        </div>
+      </div>
+
+      <a href="https://www.linkedin.com/in/tharani-m-60411a236" target="_blank" class="contact-card">
+        <div class="contact-icon ci-linkedin">💼</div>
+        <div>
+          <div class="contact-detail-label">LinkedIn</div>
+          <div class="contact-detail-value">tharani-m-60411a236</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="contact-form reveal">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" placeholder="John Doe" />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" placeholder="john@company.com" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Subject</label>
+        <input type="text" placeholder="Probe Card Design Collaboration" />
+      </div>
+      <div class="form-group">
+        <label>Message</label>
+        <textarea rows="5" placeholder="Tell me about the opportunity or project..."></textarea>
+      </div>
+      <button class="btn-submit">Send Message →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <p>Designed &amp; Built with precision by <strong>Tharani M</strong> — PCB Design Engineer &nbsp;|&nbsp; Coimbatore, Tamil Nadu</p>
+  <p style="margin-top:8px;font-size:.75rem;">© 2025 Tharani M. All rights reserved.</p>
+</footer>
+
+<!-- ═══ SCRIPTS ═══ -->
+<script>
+/* ── Circuit Board Canvas ── */
+const canvas = document.getElementById('circuit-bg');
+const ctx = canvas.getContext('2d');
+let W, H, nodes = [], edges = [], particles = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', () => { resize(); initCircuit(); });
+
+function initCircuit() {
+  nodes = [];
+  edges = [];
+  const cols = Math.floor(W / 80);
+  const rows = Math.floor(H / 80);
+  for (let r = 0; r <= rows; r++) {
+    for (let c = 0; c <= cols; c++) {
+      if (Math.random() > 0.45) {
+        nodes.push({
+          x: c * 80 + (Math.random() - .5) * 20,
+          y: r * 80 + (Math.random() - .5) * 20,
+          r: Math.random() * 2.5 + 1,
+          pulse: Math.random() * Math.PI * 2,
+          speed: .02 + Math.random() * .03
+        });
+      }
+    }
+  }
+  nodes.forEach((n, i) => {
+    nodes.forEach((m, j) => {
+      if (i >= j) return;
+      const dx = m.x - n.x, dy = m.y - n.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 130 && Math.random() > .55) {
+        edges.push({ a: i, b: j,
+          progress: 0, speed: .004 + Math.random() * .006,
+          lit: Math.random() > .6, delay: Math.random() * 200 });
+      }
+    });
+  });
+}
+initCircuit();
+
+let frame = 0;
+function drawCircuit() {
+  ctx.clearRect(0, 0, W, H);
+  frame++;
+
+  edges.forEach(e => {
+    if (frame < e.delay) return;
+    e.progress = Math.min(1, e.progress + e.speed);
+    const a = nodes[e.a], b = nodes[e.b];
+    if (!a || !b) return;
+
+    ctx.strokeStyle = e.lit
+      ? `rgba(0,212,255,${.12 + .08 * Math.sin(frame*.02)})`
+      : `rgba(30,80,130,${.25 + .1 * Math.sin(frame*.015)})`;
+    ctx.lineWidth = e.lit ? 1 : .6;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    const midX = Math.random() > .5 ? b.x : a.x;
+    const midY = Math.random() > .5 ? a.y : b.y;
+    ctx.lineTo(midX * e.progress + a.x * (1 - e.progress),
+               midY * e.progress + a.y * (1 - e.progress));
+    ctx.stroke();
+  });
+
+  nodes.forEach(n => {
+    n.pulse += n.speed;
+    const glow = (.5 + .5 * Math.sin(n.pulse));
+    const alpha = .3 + .5 * glow;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(0,212,255,${alpha})`;
+    ctx.fill();
+    if (glow > .8) {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r * 3, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0,212,255,${(glow-.8)*.15})`;
+      ctx.fill();
+    }
+  });
+
+  requestAnimationFrame(drawCircuit);
+}
+drawCircuit();
+
+/* ── Navbar scroll ── */
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', scrollY > 50);
+});
+
+/* ── Mobile menu ── */
+function toggleMenu() {
+  document.getElementById('navLinks').classList.toggle('open');
+}
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', () => document.getElementById('navLinks').classList.remove('open'));
+});
+
+/* ── Reveal on scroll ── */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+      revealObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ── Counter animation ── */
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    const el = entry.target;
+    const target = parseInt(el.dataset.target);
+    const suffix = el.dataset.suffix || '+';
+    let current = 0;
+    const step = Math.ceil(target / 40);
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = current + suffix;
+      if (current >= target) clearInterval(timer);
+    }, 40);
+    counterObserver.unobserve(el);
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('[data-target]').forEach(el => counterObserver.observe(el));
+
+/* ── Skill bar animation ── */
+const barObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    entry.target.querySelectorAll('.tech-bar-fill').forEach(bar => {
+      setTimeout(() => { bar.style.width = bar.dataset.width + '%'; }, 200);
+    });
+    barObserver.unobserve(entry.target);
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.tech-bars').forEach(el => barObserver.observe(el));
+
+/* ── Contact form (mailto) ── */
+document.querySelector('.btn-submit').addEventListener('click', () => {
+  const name = document.querySelectorAll('input')[0].value;
+  const email = document.querySelectorAll('input')[1].value;
+  const subject = document.querySelectorAll('input')[2].value;
+  const msg = document.querySelector('textarea').value;
+  if (!name || !email || !msg) {
+    alert('Please fill in all required fields.'); return;
+  }
+  const mailto = `mailto:tharanim28@gmail.com?subject=${encodeURIComponent(subject || 'Portfolio Inquiry')}&body=${encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${msg}`)}`;
+  window.location.href = mailto;
+});
+
+/* ── Active nav link highlighting ── */
+const sections = document.querySelectorAll('section[id]');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.style.color = a.getAttribute('href') === '#' + current ? 'var(--cyan)' : '';
+  });
+});
+</script>
+</body>
+</html>
